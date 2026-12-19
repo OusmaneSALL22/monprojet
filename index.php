@@ -1,5 +1,11 @@
 <?php
-$pdo = new PDO('mysql:host=localhost;dbname=monprojet', 'amadou', 'amadou');
+<?php
+$config = require 'config.php';
+$pdo = new PDO(
+    "mysql:host={$config['host']};dbname={$config['dbname']};charset=utf8mb4",
+    $config['user'],
+    $config['pass']
+);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!empty($_POST['nom']) && empty($_POST['modifier'])) {
