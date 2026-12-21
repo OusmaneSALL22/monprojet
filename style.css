@@ -99,3 +99,24 @@ footer { text-align: center; color: #9ca3af; font-size: .8rem; margin-top: 20px;
     li { flex-wrap: wrap; }
     .actions { width: 100%; justify-content: flex-end; }
 }
+
+header .badge { margin: 8px 3px 0; }
+
+.ligne-formulaire input.petit { flex: 0 0 90px; min-width: 0; }
+.ligne-formulaire input[name="nom"] { min-width: 0; }
+
+.infos { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.classe { font-size: .8rem; color: #6b7280; }
+
+.note {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: .85rem;
+}
+.note-ok  { background: #dcfce7; color: #166534; }
+.note-bas { background: #fee2e2; color: #b91c1c; }
+
+.edition { flex-wrap: wrap; }
+.edition input[type="text"], .edition input[type="number"] { min-width: 0; }
+.edition input.petit { flex: 0 0 80px; }
