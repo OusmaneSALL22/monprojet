@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <button type="submit" class="b-ajouter">Se connecter</button>
     </form>
 
-    <footer>Pas de compte ? <a href="inscription.php">S'inscrire</a></footer>
+    <footer>Les comptes sont fournis par l’administration.</footer>
 </div>
 </body>
 </html>

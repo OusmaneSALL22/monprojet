@@ -173,3 +173,15 @@ table.bulletin { width: 100%; border-collapse: collapse; }
 .ligne-actions select { padding: 6px 8px; border: 2px solid #e5e7eb; border-radius: 8px; font: inherit; font-size: .85rem; }
 .tableau-defile { overflow-x: auto; }
 .badge-role { background: #eef2ff; color: #4f46e5; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+
+.fiche { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; }
+.fiche dt { color: #6b7280; font-size: .85rem; }
+.fiche dd { font-weight: 600; color: #1f2937; }
+
+.menu nav { overflow-y: auto; min-height: 0; padding-right: 4px; }
+.menu nav a, .menu-titre { flex-shrink: 0; }
+.profil-bas { flex-shrink: 0; }
+.menu nav::-webkit-scrollbar { width: 6px; }
+.menu nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .2); border-radius: 999px; }
+
+.sous-titre { text-transform: none; }

@@ -42,6 +42,7 @@ require __DIR__ . '/layout_haut.php';
     <a href="notes.php?t=1" class="<?= $t === 1 ? 'actif' : '' ?>">Trimestre 1</a>
     <a href="notes.php?t=2" class="<?= $t === 2 ? 'actif' : '' ?>">Trimestre 2</a>
     <a href="notes.php?t=3" class="<?= $t === 3 ? 'actif' : '' ?>">Trimestre 3</a>
+    <a href="bulletin.php?t=<?= $t ?>" target="_blank">🖨️ Version imprimable</a>
 </div>
 
 <div class="panneau">

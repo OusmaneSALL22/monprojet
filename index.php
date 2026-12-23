@@ -48,7 +48,7 @@ $annonces = $stmt->fetchAll(PDO::FETCH_ASSOC);
 require __DIR__ . '/layout_haut.php';
 ?>
 <h1 class="titre-page">Bonjour, <?= htmlspecialchars(explode(' ', $nom_affiche)[0]) ?> 👋</h1>
-<p class="sous-titre"><?= date_fr(time()) ?></p>
+<p class="sous-titre"><?= ucfirst(date_fr(time())) ?></p>
 
 <?php if ($utilisateur['role'] === 'admin'): ?>
     <div class="avis">⚙️ Tu es connecté en <strong>administrateur</strong>. <a href="admin_eleves.php">Ouvrir la gestion des élèves</a></div>
