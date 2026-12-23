@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . "/auth.php";
 $config = require 'config.php';
 $pdo = new PDO(
     "mysql:host={$config['host']};dbname={$config['dbname']};charset=utf8mb4",
@@ -73,6 +74,7 @@ $moyenne = $pdo->query('SELECT AVG(note) FROM eleves')->fetchColumn();
 </head>
 <body>
 <div class="carte">
+    <div class="barre-user">👤 <?= htmlspecialchars($_SESSION["nom_utilisateur"]) ?> · <a href="deconnexion.php">Déconnexion</a></div>
     <header>
         <h1>🎓 Gestion des élèves</h1>
         <p>PHP + MariaDB, sous WSL</p>

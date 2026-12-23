@@ -120,3 +120,23 @@ header .badge { margin: 8px 3px 0; }
 .edition { flex-wrap: wrap; }
 .edition input[type="text"], .edition input[type="number"] { min-width: 0; }
 .edition input.petit { flex: 0 0 80px; }
+
+.carte-etroite { max-width: 400px; }
+.formulaire-colonne { display: flex; flex-direction: column; gap: 12px; }
+.formulaire-colonne input { flex: none; width: 100%; }
+.formulaire-colonne button { padding: 12px; }
+
+.message { padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: .9rem; }
+.erreur { background: #fee2e2; color: #b91c1c; }
+.succes { background: #dcfce7; color: #166534; }
+
+footer a { color: #4f46e5; font-weight: 600; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+.barre-user {
+    text-align: right;
+    font-size: .85rem;
+    color: #6b7280;
+    margin-bottom: 12px;
+}
+.barre-user a { color: #b91c1c; font-weight: 600; text-decoration: none; }
