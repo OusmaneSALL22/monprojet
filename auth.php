@@ -4,3 +4,58 @@ if (empty($_SESSION['utilisateur_id'])) {
     header('Location: connexion.php');
     exit;
 }
+require_once __DIR__ . '/db.php';
+
+$stmt = $pdo->prepare(
+    'SELECT u.*, c.nom AS classe_nom
+     FROM utilisateurs u LEFT JOIN classes c ON c.id = u.classe_id
+     WHERE u.id = ?'
+);
+$stmt->execute([$_SESSION['utilisateur_id']]);
+$utilisateur = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if (!$utilisateur) {
+    session_destroy();
+    header('Location: connexion.php');
+    exit;
+}
+
+$nom_affiche = $utilisateur['nom_complet'] !== '' ? $utilisateur['nom_complet'] : $utilisateur['identifiant'];
+
+function exiger_role(array $roles) {
+    global $utilisateur;
+    if (!in_array($utilisateur['role'], $roles, true)) {
+        http_response_code(403);
+        exit('Accès refusé.');
+    }
+}
+
+function premiere_lettre($texte) {
+    return function_exists('mb_substr')
+        ? mb_strtoupper(mb_substr($texte, 0, 1))
+        : strtoupper(substr($texte, 0, 1));
+}
+
+function fmt_note($n) {
+    return number_format((float) $n, 2, ',', '');
+}
+
+function mention($moyenne) {
+    if ($moyenne === null) return '—';
+    if ($moyenne >= 16) return 'Très bien';
+    if ($moyenne >= 14) return 'Bien';
+    if ($moyenne >= 12) return 'Assez bien';
+    if ($moyenne >= 10) return 'Passable';
+    return 'Insuffisant';
+}
+
+function date_fr($timestamp) {
+    $jours = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+    $mois = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    return $jours[date('N', $timestamp) - 1] . ' ' . date('j', $timestamp) . ' ' .
+           $mois[date('n', $timestamp) - 1] . ' ' . date('Y', $timestamp);
+}
+
+function libelle_role($role) {
+    return ['admin' => 'Administrateur', 'enseignant' => 'Enseignant', 'eleve' => 'Élève'][$role] ?? $role;
+}

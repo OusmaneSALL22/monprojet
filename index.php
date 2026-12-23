@@ -1,141 +1,107 @@
 <?php
-require __DIR__ . "/auth.php";
-$config = require 'config.php';
-$pdo = new PDO(
-    "mysql:host={$config['host']};dbname={$config['dbname']};charset=utf8mb4",
-    $config['user'],
-    $config['pass']
+require __DIR__ . '/auth.php';
+$titre = 'Tableau de bord';
+$page_active = 'accueil';
+
+// Moyenne générale pondérée par les coefficients
+$stmt = $pdo->prepare(
+    'SELECT m.coefficient, AVG(n.valeur) AS moyenne
+     FROM matieres m JOIN notes n ON n.matiere_id = m.id
+     WHERE n.eleve_id = ? GROUP BY m.id'
 );
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$stmt->execute([$utilisateur['id']]);
+$somme = 0;
+$coefs = 0;
+foreach ($stmt as $ligne) {
+    $somme += $ligne['moyenne'] * $ligne['coefficient'];
+    $coefs += $ligne['coefficient'];
+}
+$moyenne_generale = $coefs > 0 ? $somme / $coefs : null;
 
-function lire_note($valeur) {
-    $valeur = str_replace(',', '.', trim($valeur ?? ''));
-    if ($valeur === '' || !is_numeric($valeur)) {
-        return null;
-    }
-    $n = (float) $valeur;
-    return ($n >= 0 && $n <= 20) ? $n : null;
+// Absences
+$stmt = $pdo->prepare('SELECT COUNT(*) AS total, SUM(justifiee = 0) AS non_justifiees FROM absences WHERE eleve_id = ?');
+$stmt->execute([$utilisateur['id']]);
+$abs = $stmt->fetch(PDO::FETCH_ASSOC);
+$abs_total = (int) $abs['total'];
+$abs_non_just = (int) $abs['non_justifiees'];
+
+// Cours du jour
+$jour = (int) date('N');
+$cours = [];
+if ($utilisateur['classe_id'] && $jour <= 5) {
+    $stmt = $pdo->prepare(
+        'SELECT e.*, m.nom AS matiere
+         FROM emploi_du_temps e JOIN matieres m ON m.id = e.matiere_id
+         WHERE e.classe_id = ? AND e.jour = ? ORDER BY e.heure_debut'
+    );
+    $stmt->execute([$utilisateur['classe_id'], $jour]);
+    $cours = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-function initiale($texte) {
-    return function_exists('mb_substr')
-        ? mb_strtoupper(mb_substr($texte, 0, 1))
-        : strtoupper(substr($texte, 0, 1));
-}
+// Annonces
+$stmt = $pdo->prepare(
+    'SELECT * FROM annonces WHERE classe_id IS NULL OR classe_id = ? ORDER BY date_pub DESC LIMIT 5'
+);
+$stmt->execute([$utilisateur['classe_id']]);
+$annonces = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-function classe_note($note) {
-    if ($note === null) return '';
-    return $note >= 10 ? 'note-ok' : 'note-bas';
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nom = trim($_POST['nom'] ?? '');
-    $classe = trim($_POST['classe'] ?? '');
-    $note = lire_note($_POST['note'] ?? '');
-
-    if ($nom !== '' && strlen($nom) <= 50 && strlen($classe) <= 30) {
-        if (empty($_POST['modifier'])) {
-            $stmt = $pdo->prepare('INSERT INTO eleves (nom, classe, note) VALUES (?, ?, ?)');
-            $stmt->execute([$nom, $classe, $note]);
-        } else {
-            $stmt = $pdo->prepare('UPDATE eleves SET nom = ?, classe = ?, note = ? WHERE id = ?');
-            $stmt->execute([$nom, $classe, $note, $_POST['modifier']]);
-        }
-    }
-    if (!empty($_POST['supprimer'])) {
-        $stmt = $pdo->prepare('DELETE FROM eleves WHERE id = ?');
-        $stmt->execute([$_POST['supprimer']]);
-    }
-    header('Location: /');
-    exit;
-}
-
-$edition = $_GET['edit'] ?? null;
-$q = trim($_GET['q'] ?? '');
-
-if ($q !== '') {
-    $stmt = $pdo->prepare('SELECT * FROM eleves WHERE nom LIKE ? OR classe LIKE ? ORDER BY nom');
-    $stmt->execute(['%' . $q . '%', '%' . $q . '%']);
-} else {
-    $stmt = $pdo->query('SELECT * FROM eleves ORDER BY nom');
-}
-$eleves = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-$total = $pdo->query('SELECT COUNT(*) FROM eleves')->fetchColumn();
-$moyenne = $pdo->query('SELECT AVG(note) FROM eleves')->fetchColumn();
+require __DIR__ . '/layout_haut.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Gestion des élèves</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="carte">
-    <div class="barre-user">👤 <?= htmlspecialchars($_SESSION["nom_utilisateur"]) ?> · <a href="deconnexion.php">Déconnexion</a></div>
-    <header>
-        <h1>🎓 Gestion des élèves</h1>
-        <p>PHP + MariaDB, sous WSL</p>
-        <span class="badge"><?= $total ?> élève(s)</span>
-        <?php if ($moyenne !== null): ?>
-            <span class="badge">Moyenne : <?= number_format((float) $moyenne, 2, ',', '') ?>/20</span>
+<h1 class="titre-page">Bonjour, <?= htmlspecialchars(explode(' ', $nom_affiche)[0]) ?> 👋</h1>
+<p class="sous-titre"><?= date_fr(time()) ?></p>
+
+<?php if ($utilisateur['role'] === 'admin'): ?>
+    <div class="avis">⚙️ Tu es connecté en <strong>administrateur</strong>. <a href="gestion_eleves.php">Ouvrir la gestion des élèves</a></div>
+<?php elseif (!$utilisateur['classe_id']): ?>
+    <div class="avis">ℹ️ Aucune classe ne t'est encore attribuée. Contacte l'administration.</div>
+<?php endif; ?>
+
+<section class="cartes-stats">
+    <div class="stat">
+        <span class="stat-icone">📊</span>
+        <div><small>Moyenne générale</small>
+        <strong><?= $moyenne_generale !== null ? fmt_note($moyenne_generale) . '/20' : '—' ?></strong></div>
+    </div>
+    <div class="stat">
+        <span class="stat-icone">🏅</span>
+        <div><small>Mention</small><strong><?= mention($moyenne_generale) ?></strong></div>
+    </div>
+    <div class="stat">
+        <span class="stat-icone">🕒</span>
+        <div><small>Absences</small>
+        <strong><?= $abs_total ?> <small>(<?= $abs_non_just ?> non justifiée<?= $abs_non_just > 1 ? 's' : '' ?>)</small></strong></div>
+    </div>
+</section>
+
+<section class="grille">
+    <div class="panneau">
+        <h2>📅 Cours d'aujourd'hui</h2>
+        <?php if (empty($cours)): ?>
+            <p class="vide"><?= $jour > 5 ? 'C\'est le week-end, pas de cours.' : 'Aucun cours prévu aujourd\'hui.' ?></p>
+        <?php else: ?>
+            <?php foreach ($cours as $c): ?>
+                <div class="cours">
+                    <span class="heure"><?= substr($c['heure_debut'], 0, 5) ?> - <?= substr($c['heure_fin'], 0, 5) ?></span>
+                    <span><strong><?= htmlspecialchars($c['matiere']) ?></strong>
+                    <small>Salle <?= htmlspecialchars($c['salle']) ?></small></span>
+                </div>
+            <?php endforeach; ?>
         <?php endif; ?>
-    </header>
+    </div>
 
-    <form method="post" class="ligne-formulaire">
-        <input type="text" name="nom" placeholder="Nom" maxlength="50" required>
-        <input type="text" name="classe" placeholder="Classe" maxlength="30" class="petit">
-        <input type="number" name="note" placeholder="Note" min="0" max="20" step="0.01" class="petit">
-        <button type="submit" class="b-ajouter">Ajouter</button>
-    </form>
-
-    <form method="get" class="ligne-formulaire">
-        <input type="search" name="q" placeholder="🔍 Nom ou classe..." value="<?= htmlspecialchars($q) ?>">
-        <button type="submit" class="b-annuler">Chercher</button>
-    </form>
-
-    <?php if (empty($eleves)): ?>
-        <p class="vide">Aucun élève trouvé.</p>
-    <?php else: ?>
-    <ul>
-        <?php foreach ($eleves as $e): ?>
-        <li>
-            <div class="avatar"><?= htmlspecialchars(initiale($e['nom'])) ?></div>
-            <?php if ($edition == $e['id']): ?>
-                <form method="post" class="edition">
-                    <input type="text" name="nom" value="<?= htmlspecialchars($e['nom']) ?>" maxlength="50" required>
-                    <input type="text" name="classe" value="<?= htmlspecialchars($e['classe'] ?? '') ?>" maxlength="30" class="petit" placeholder="Classe">
-                    <input type="number" name="note" value="<?= htmlspecialchars((string) ($e['note'] ?? '')) ?>" min="0" max="20" step="0.01" class="petit" placeholder="Note">
-                    <button name="modifier" value="<?= $e['id'] ?>" class="b-ajouter">OK</button>
-                    <a href="/" class="bouton b-annuler">Annuler</a>
-                </form>
-            <?php else: ?>
-                <div class="infos">
-                    <span class="nom"><?= htmlspecialchars($e['nom']) ?></span>
-                    <?php if (!empty($e['classe'])): ?>
-                        <span class="classe"><?= htmlspecialchars($e['classe']) ?></span>
-                    <?php endif; ?>
+    <div class="panneau">
+        <h2>📢 Annonces</h2>
+        <?php if (empty($annonces)): ?>
+            <p class="vide">Aucune annonce pour le moment.</p>
+        <?php else: ?>
+            <?php foreach ($annonces as $a): ?>
+                <div class="annonce">
+                    <strong><?= htmlspecialchars($a['titre']) ?></strong>
+                    <small><?= date('d/m/Y', strtotime($a['date_pub'])) ?></small>
+                    <p><?= htmlspecialchars($a['contenu']) ?></p>
                 </div>
-                <?php if ($e['note'] !== null): ?>
-                    <span class="note <?= classe_note((float) $e['note']) ?>">
-                        <?= number_format((float) $e['note'], 2, ',', '') ?>
-                    </span>
-                <?php endif; ?>
-                <div class="actions">
-                    <a href="/?edit=<?= $e['id'] ?>" class="bouton b-modifier">Modifier</a>
-                    <form method="post" onsubmit="return confirm('Supprimer cet élève ?')">
-                        <button name="supprimer" value="<?= $e['id'] ?>" class="b-supprimer">Supprimer</button>
-                    </form>
-                </div>
-            <?php endif; ?>
-        </li>
-        <?php endforeach; ?>
-    </ul>
-    <?php endif; ?>
-
-    <footer>Projet de Amadou Sall · 2026</footer>
-</div>
-</body>
-</html>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </div>
+</section>
+<?php require __DIR__ . '/layout_bas.php'; ?>
