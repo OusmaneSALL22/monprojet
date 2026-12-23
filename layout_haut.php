@@ -26,8 +26,15 @@ function lien_menu($fichier, $icone, $libelle, $actif, $cle) {
             lien_menu('emploi_du_temps.php', '📅', 'Emploi du temps', $page_active, 'edt');
             lien_menu('absences.php', '🕒', 'Absences', $page_active, 'absences');
             lien_menu('annonces.php', '📢', 'Annonces', $page_active, 'annonces');
+
+            if (in_array($utilisateur['role'], ['admin', 'enseignant'], true)) {
+                echo '<div class="menu-titre">Administration</div>';
+                lien_menu('admin_saisie.php', '✏️', 'Notes et absences', $page_active, 'saisie');
+                lien_menu('admin_annonces.php', '📣', 'Publier une annonce', $page_active, 'admin_annonces');
+            }
             if ($utilisateur['role'] === 'admin') {
-                lien_menu('gestion_eleves.php', '⚙️', 'Gestion des élèves', $page_active, 'gestion');
+                lien_menu('admin_eleves.php', '👥', 'Comptes et élèves', $page_active, 'admin_eleves');
+                lien_menu('admin_structure.php', '🏫', 'Classes et matières', $page_active, 'structure');
             }
             ?>
         </nav>

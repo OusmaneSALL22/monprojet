@@ -51,7 +51,7 @@ require __DIR__ . '/layout_haut.php';
 <p class="sous-titre"><?= date_fr(time()) ?></p>
 
 <?php if ($utilisateur['role'] === 'admin'): ?>
-    <div class="avis">⚙️ Tu es connecté en <strong>administrateur</strong>. <a href="gestion_eleves.php">Ouvrir la gestion des élèves</a></div>
+    <div class="avis">⚙️ Tu es connecté en <strong>administrateur</strong>. <a href="admin_eleves.php">Ouvrir la gestion des élèves</a></div>
 <?php elseif (!$utilisateur['classe_id']): ?>
     <div class="avis">ℹ️ Aucune classe ne t'est encore attribuée. Contacte l'administration.</div>
 <?php endif; ?>

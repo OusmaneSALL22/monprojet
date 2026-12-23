@@ -59,3 +59,33 @@ function date_fr($timestamp) {
 function libelle_role($role) {
     return ['admin' => 'Administrateur', 'enseignant' => 'Enseignant', 'eleve' => 'Élève'][$role] ?? $role;
 }
+
+function csrf_token() {
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function champ_csrf() {
+    return '<input type="hidden" name="csrf" value="' . csrf_token() . '">';
+}
+
+function verifier_csrf() {
+    if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {
+        http_response_code(400);
+        exit('Requête invalide (jeton CSRF).');
+    }
+}
+
+function flash($message, $type = 'succes') {
+    $_SESSION['flash'] = [$message, $type];
+}
+
+function afficher_flash() {
+    if (!empty($_SESSION['flash'])) {
+        [$message, $type] = $_SESSION['flash'];
+        unset($_SESSION['flash']);
+        echo '<p class="message ' . $type . '">' . htmlspecialchars($message) . '</p>';
+    }
+}
