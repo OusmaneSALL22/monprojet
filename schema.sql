@@ -54,3 +54,29 @@ CREATE TABLE IF NOT EXISTS absences (
   motif VARCHAR(100) DEFAULT '',
   FOREIGN KEY (eleve_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS tentatives_connexion (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  identifiant VARCHAR(30) NOT NULL,
+  ip VARCHAR(45) NOT NULL,
+  date_tentative DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_tentatives (identifiant, ip, date_tentative)
+);
+
+CREATE TABLE IF NOT EXISTS documents (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titre VARCHAR(100) NOT NULL,
+  description VARCHAR(500) NOT NULL DEFAULT '',
+  type ENUM('devoir','cours','autre') NOT NULL DEFAULT 'cours',
+  fichier_nom VARCHAR(100) NOT NULL,
+  fichier_stocke VARCHAR(60) NOT NULL,
+  taille INT NOT NULL DEFAULT 0,
+  classe_id INT DEFAULT NULL,
+  matiere_id INT DEFAULT NULL,
+  date_limite DATE DEFAULT NULL,
+  date_pub DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  auteur_id INT DEFAULT NULL,
+  FOREIGN KEY (classe_id) REFERENCES classes(id) ON DELETE CASCADE,
+  FOREIGN KEY (matiere_id) REFERENCES matieres(id) ON DELETE SET NULL,
+  FOREIGN KEY (auteur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+);

@@ -89,3 +89,12 @@ function afficher_flash() {
         echo '<p class="message ' . $type . '">' . htmlspecialchars($message) . '</p>';
     }
 }
+
+// Les fichiers envoyés sont stockés HORS du dossier du site, donc jamais accessibles directement
+define('DOSSIER_STOCKAGE', dirname(__DIR__) . '/monprojet_stockage');
+
+function taille_lisible($octets) {
+    if ($octets < 1024) return $octets . ' o';
+    if ($octets < 1048576) return round($octets / 1024) . ' Ko';
+    return number_format($octets / 1048576, 1, ',', '') . ' Mo';
+}

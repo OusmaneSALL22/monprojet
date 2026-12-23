@@ -140,3 +140,16 @@ footer a:hover { text-decoration: underline; }
     margin-bottom: 12px;
 }
 .barre-user a { color: #b91c1c; font-weight: 600; text-decoration: none; }
+
+input[type="password"], input[type="email"] {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .2s;
+}
+input[type="password"]:focus, input[type="email"]:focus { border-color: #4f46e5; }
+.formulaire-colonne input { width: 100%; flex: none; }
