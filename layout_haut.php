@@ -23,6 +23,9 @@ function lien_menu($fichier, $icone, $libelle, $actif, $cle) {
             <?php
             lien_menu('index.php', '🏠', 'Tableau de bord', $page_active, 'accueil');
             lien_menu('notes.php', '📝', 'Mes notes', $page_active, 'notes');
+            lien_menu('emploi_du_temps.php', '📅', 'Emploi du temps', $page_active, 'edt');
+            lien_menu('absences.php', '🕒', 'Absences', $page_active, 'absences');
+            lien_menu('annonces.php', '📢', 'Annonces', $page_active, 'annonces');
             if ($utilisateur['role'] === 'admin') {
                 lien_menu('gestion_eleves.php', '⚙️', 'Gestion des élèves', $page_active, 'gestion');
             }
