@@ -17,6 +17,7 @@ if ($pdo->query('SELECT COUNT(*) FROM classes')->fetchColumn() > 0) {
     exit("Données de démonstration déjà présentes.\n");
 }
 
+$mdp_demo = bin2hex(random_bytes(6));
 foreach (['3A', '3B'] as $nom) {
     $pdo->prepare('INSERT INTO classes (nom) VALUES (?)')->execute([$nom]);
 }
@@ -33,7 +34,7 @@ foreach ($matieres as $nom => $coef) {
 }
 
 $pdo->prepare("INSERT INTO utilisateurs (identifiant, mot_de_passe, role, nom_complet, classe_id) VALUES (?, ?, 'eleve', ?, ?)")
-    ->execute(['fatou.diop', password_hash('Eleve2026!', PASSWORD_DEFAULT), 'Fatou Diop', $classe]);
+    ->execute(['fatou.diop', password_hash($mdp_demo, PASSWORD_DEFAULT), 'Fatou Diop', $classe]);
 $eleve = (int) $pdo->lastInsertId();
 
 $notes = [
@@ -81,4 +82,4 @@ foreach ($annonces as [$titre, $contenu, $cl]) {
 }
 
 echo "Données de démonstration créées.\n";
-echo "Compte élève de test : fatou.diop / Eleve2026!\n";
+echo "Compte élève de test : fatou.diop / $mdp_demo\n";
