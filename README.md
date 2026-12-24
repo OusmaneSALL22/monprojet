@@ -2,6 +2,10 @@
 
 Application web de gestion scolaire développée en **PHP et MariaDB**, sans framework. Chaque élève consulte ses notes, son emploi du temps, ses absences, les annonces et ses devoirs. L'administration gère les comptes, les classes, les notes et les documents depuis le navigateur.
 
+## Démo en ligne
+
+**https://portail-sall.freedev.app**
+
 ## Aperçu
 
 | Connexion | Tableau de bord |
