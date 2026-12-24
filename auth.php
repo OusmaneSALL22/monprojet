@@ -91,7 +91,7 @@ function afficher_flash() {
 }
 
 // Les fichiers envoyés sont stockés HORS du dossier du site, donc jamais accessibles directement
-define('DOSSIER_STOCKAGE', dirname(__DIR__) . '/monprojet_stockage');
+define('DOSSIER_STOCKAGE', $config['stockage'] ?? dirname(__DIR__) . '/monprojet_stockage');
 
 function taille_lisible($octets) {
     if ($octets < 1024) return $octets . ' o';

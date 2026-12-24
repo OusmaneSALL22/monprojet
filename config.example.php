@@ -2,6 +2,8 @@
 return [
     'host' => 'localhost',
     'dbname' => 'monprojet',
-    'user' => 'amadou',
-    'pass' => 'amadou123',
+    'user' => 'utilisateur_mariadb',
+    'pass' => 'ton_mot_de_passe',
+    // Facultatif : dossier de stockage des fichiers envoyés (doit être inscriptible)
+    // 'stockage' => '/chemin/vers/dossier',
 ];
