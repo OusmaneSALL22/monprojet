@@ -5,6 +5,7 @@ $page_active = 'profil';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifier_csrf();
+    if ($utilisateur['identifiant'] === 'demo.eleve') { flash('Compte de démonstration : modifications désactivées.', 'erreur'); header('Location: profil.php'); exit; }
     $action = $_POST['action'] ?? '';
     try {
         if ($action === 'infos') {
