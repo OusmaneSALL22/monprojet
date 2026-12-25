@@ -6,6 +6,8 @@ Application web de gestion scolaire développée en **PHP et MariaDB**, sans fra
 
 **https://portail-sall.freedev.app**
 
+Compte de démonstration (élève, données fictives) : `demo.eleve` / `test_123`
+
 ## Aperçu
 
 | Connexion | Tableau de bord |
