@@ -106,7 +106,7 @@ require __DIR__ . '/layout_haut.php';
                     <div class="creneau c<?= $c['matiere_id'] % 7 ?>">
                         <span class="creneau-heure"><?= substr($c['heure_debut'], 0, 5) ?> - <?= substr($c['heure_fin'], 0, 5) ?></span>
                         <strong><?= htmlspecialchars($c['matiere']) ?></strong>
-                        <small>Salle <?= htmlspecialchars($c['salle']) ?></small>
+                        <small><?= htmlspecialchars(afficher_salle($c['salle'])) ?></small>
                         <form method="post" onsubmit="return confirm('Supprimer ce cours ?')" style="margin-top:6px">
                             <?= champ_csrf() ?>
                             <input type="hidden" name="action" value="supprimer">

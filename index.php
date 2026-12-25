@@ -83,7 +83,7 @@ require __DIR__ . '/layout_haut.php';
                 <div class="cours">
                     <span class="heure"><?= substr($c['heure_debut'], 0, 5) ?> - <?= substr($c['heure_fin'], 0, 5) ?></span>
                     <span><strong><?= htmlspecialchars($c['matiere']) ?></strong>
-                    <small>Salle <?= htmlspecialchars($c['salle']) ?></small></span>
+                    <small><?= htmlspecialchars(afficher_salle($c['salle'])) ?></small></span>
                 </div>
             <?php endforeach; ?>
         <?php endif; ?>

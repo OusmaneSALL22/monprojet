@@ -33,7 +33,7 @@ function exiger_role(array $roles) {
 function premiere_lettre($texte) {
     return function_exists('mb_substr')
         ? mb_strtoupper(mb_substr($texte, 0, 1))
-        : strtoupper(substr($texte, 0, 1));
+        : strtoupper(strtr(preg_match('/./u', $texte, $m) ? $m[0] : '?', ['é'=>'É','è'=>'È','ê'=>'Ê','à'=>'À','â'=>'Â','î'=>'Î','ô'=>'Ô','ù'=>'Ù','û'=>'Û','ç'=>'Ç']));
 }
 
 function fmt_note($n) {
@@ -97,4 +97,10 @@ function taille_lisible($octets) {
     if ($octets < 1024) return $octets . ' o';
     if ($octets < 1048576) return round($octets / 1024) . ' Ko';
     return number_format($octets / 1048576, 1, ',', '') . ' Mo';
+}
+
+function afficher_salle($salle) {
+    $salle = trim((string) $salle);
+    if ($salle === '') return 'Salle non précisée';
+    return preg_match('/^(salle|labo|amphi)/iu', $salle) ? $salle : 'Salle ' . $salle;
 }

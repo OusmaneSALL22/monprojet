@@ -38,7 +38,7 @@ require __DIR__ . '/layout_haut.php';
                     <div class="creneau c<?= $c['matiere_id'] % 7 ?>">
                         <span class="creneau-heure"><?= substr($c['heure_debut'], 0, 5) ?> - <?= substr($c['heure_fin'], 0, 5) ?></span>
                         <strong><?= htmlspecialchars($c['matiere']) ?></strong>
-                        <small>Salle <?= htmlspecialchars($c['salle']) ?></small>
+                        <small><?= htmlspecialchars(afficher_salle($c['salle'])) ?></small>
                     </div>
                 <?php endforeach; ?>
             <?php endif; ?>

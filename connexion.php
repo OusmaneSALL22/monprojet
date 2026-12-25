@@ -13,6 +13,7 @@ const FENETRE_MINUTES = 15;
 
 $ip = $_SERVER['REMOTE_ADDR'] ?? 'inconnue';
 $erreur = '';
+$demo = $config['demo'] ?? null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $identifiant = trim($_POST['identifiant'] ?? '');
@@ -70,6 +71,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p class="message erreur"><?= htmlspecialchars($erreur) ?></p>
     <?php endif; ?>
 
+    <?php if (!empty($demo['identifiant']) && !empty($demo['mot_de_passe'])): ?>
+    <div class="demo-box">
+        <strong>🧪 Tester le portail</strong>
+        <p>Compte élève de démonstration (données fictives) :</p>
+        <p>Identifiant : <code><?= htmlspecialchars($demo['identifiant']) ?></code><br>
+           Mot de passe : <code><?= htmlspecialchars($demo['mot_de_passe']) ?></code></p>
+        <button type="button" class="b-demo" onclick="remplirDemo()">Remplir automatiquement</button>
+    </div>
+    <?php endif; ?>
+
     <form method="post" class="formulaire-colonne">
         <input type="text" name="identifiant" placeholder="Identifiant" maxlength="30" required
                value="<?= htmlspecialchars($_POST['identifiant'] ?? '') ?>">
@@ -79,5 +90,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <footer>Les comptes sont fournis par l’administration.</footer>
 </div>
+
+<?php if (!empty($demo['identifiant']) && !empty($demo['mot_de_passe'])): ?>
+<script>
+function remplirDemo() {
+    document.querySelector('input[name="identifiant"]').value = <?= json_encode($demo['identifiant'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    document.querySelector('input[name="mot_de_passe"]').value = <?= json_encode($demo['mot_de_passe'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+}
+</script>
+<?php endif; ?>
 </body>
 </html>
